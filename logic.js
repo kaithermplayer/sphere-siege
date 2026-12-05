@@ -98,7 +98,7 @@ export const CLASSES = {
     { hp: 4.5, speed: 1.5, body: 14, spikes: 14, size: 1.7, recoil: 0 }),
   // ----- level 130
   ultra: mk('ULTRA', ring(16), 130, [], 'fires everywhere',
-    { bw: .4, bl: 1.3, spread: .02, reload: .9, dmg: .5, bsize: .72, pen: .75, hp: 1.5, size: 1.2, recoil: 0, life: 1.5 }),
+    { bw: .4, bl: 1.3, spread: .02, reload: .9, dmg: .5, bsize: .72, pen: .75, hp: .8, size: 1.2, recoil: 0, life: 1.5 }),
 };
 
 export function hsv(h, s, v) {
