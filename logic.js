@@ -8,7 +8,7 @@ export const CFG = {
   NUM_BOTS: 12,
   MAX_BULLETS: 420,
   MAX_LEVEL: 200,
-  POINT_LEVELS: 60,    // you earn an upgrade point on every level up to this level
+  POINT_LEVELS: 65,    // you earn an upgrade point on every level up to this level
   SPIN_SPEED: 4.2,     // radians per second when the Rotate button is on (clockwise)
   RENDER_DEFAULT: 120,
   RENDER_MIN: 40,
@@ -59,7 +59,7 @@ export const CLASSES = {
   streamer: mk('Streamer', [[0, 0]], 30, ['minigun'], 'very fast fire',
     { bw: .8, bl: 1.7, spread: .06, reload: .18, dmg: .45, bspeed: 1.1, bsize: .7, pen: .5, recoil: .12, life: 1.8 }),
   shotgun: mk('Shotgun', [[0, 0]], 30, ['blaster'], 'pellets + huge knockback',
-    { bw: 1.0, bl: 1.2, pellets: 2, spread: .12, reload: .56, dmg: .55, bspeed: 1.1, bsize: 3.0, pen: 2.0, recoil: 30, life: 1.0 }),
+    { bw: 1.0, bl: 1.2, pellets: 3, spread: .19, reload: 6.0, dmg: .55, bspeed: 1.1, bsize: 2.7, pen: 2.0, recoil: 30, life: 1.0 }),
   juggernaut: mk('Juggernaut', [], 30, ['titan'], 'huge and tough',
     { hp: 2.2, speed: .9, body: 6, spikes: 10, size: 1.25, recoil: 0 }),
   berserker: mk('Berserker', [], 30, ['reaper'], 'fast and deadly',
