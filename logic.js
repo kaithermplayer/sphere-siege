@@ -89,7 +89,7 @@ export const CLASSES = {
   deca: mk('Deca', ring(10), 90, ['ultra'], 'ten directions',
     { bw: .42, bl: 1.4, reload: .85, dmg: .5, bsize: .78, pen: .7, hp: 1.25, size: 1.12, recoil: 0, life: 1.6 }),
   devastator: mk('Devastator', [[0, 0]], 90, [], 'the ultimate shotgun',
-    { bw: 1.5, bl: 1.35, pellets: 5, spread: .09, reload: 6.0, dmg: .9, bspeed: 1.2, bsize: 3, pen: 2.4, recoil: 62, life: 1.1, size: 1.2, hp: 1.3 }),
+    { bw: 1.5, bl: 1.35, pellets: 5, spread: .05, reload: 6.0, dmg: 1.2, bspeed: 1.2, bsize: 3.0, pen: 2.4, recoil: 62, life: 0.9, size: 1.2, hp: 1.3 }),
   // ----- level 100
   tempest: mk('Tempest', row(7, .4), 100, [], 'a storm of bullets',
     { bw: .32, bl: 2.0, alt: true, spread: .07, reload: .07, dmg: .4, bspeed: 1.2, bsize: .6, pen: .4, recoil: .1, life: 1.8, hp: 1.2, size: 1.1 }),
