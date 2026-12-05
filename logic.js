@@ -59,7 +59,7 @@ export const CLASSES = {
   streamer: mk('Streamer', [[0, 0]], 30, ['minigun'], 'very fast fire',
     { bw: .8, bl: 1.7, spread: .06, reload: .18, dmg: .45, bspeed: 1.1, bsize: .7, pen: .5, recoil: .12, life: 1.8 }),
   shotgun: mk('Shotgun', [[0, 0]], 30, ['blaster'], 'pellets + huge knockback',
-    { bw: 1.0, bl: 1.2, pellets: 2, spread: .19, reload: 4.0, dmg: .85, bspeed: 1.1, bsize: 2.3, pen: 2.0, recoil: 30, life: 1.0 }),
+    { bw: 1.0, bl: 1.2, pellets: 3, spread: .1, reload: 5.5, dmg: 1, bspeed: 1.1, bsize: 2.0, pen: 2.0, recoil: 30, life: 1.0 }),
   juggernaut: mk('Juggernaut', [], 30, ['titan'], 'huge and tough',
     { hp: 2.2, speed: .9, body: 6, spikes: 10, size: 1.25, recoil: 0 }),
   berserker: mk('Berserker', [], 30, ['reaper'], 'fast and deadly',
