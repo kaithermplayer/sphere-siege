@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sphere Siege</title>
+<meta name="description" content="Sphere Siege: a 3D tank shooter. Shoot shapes, level up, evolve your tank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+  :root {
+    --bg: #14182a;
+    --panel: rgba(18, 23, 46, .82);
+    --panel-line: rgba(143, 216, 255, .22);
+    --ink: #f4f7ff;
+    --dim: #9aa6cf;
+    --outline: #0a0d1c;
+    --sky: #8fd8ff;
+    --red: #ff5a4f;
+    --gold: #ffd54a;
+    --green: #5ee27a;
+    --font: 'Fredoka', 'Trebuchet MS', 'Segoe UI Rounded', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hidden { display: none !important; }
+  .stroke { -webkit-text-stroke: 4px var(--outline); paint-order: stroke fill; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud > * { position: absolute; }
+  .panel { background: var(--panel); border: 2px solid var(--panel-line); border-radius: 14px; }
+
+  /* name + level tags floating above every tank */
+  #tags { inset: 0; overflow: hidden; }
+  .tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 14px; font-weight: 700; color: #fff; text-align: center;
+         -webkit-text-stroke: 3px var(--outline); paint-order: stroke fill; will-change: transform; }
+  .tag .lv { margin-left: 6px; color: var(--gold); }
+  .tag.me .nm { color: var(--sky); }
+
+  #top { top: 12px; left: 50%; transform: translateX(-50%); width: min(460px, 60vw); text-align: center; }
+  #levelText { font-size: 22px; font-weight: 700; }
+  #xpBar { position: relative; height: 22px; margin-top: 4px; border-radius: 12px; background: var(--panel); border: 2px solid var(--outline); overflow: hidden; }
+  #xpFill { height: 100%; width: 0; background: linear-gradient(var(--gold), #f0a928); border-radius: 10px; }
+  #xpText { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+  #popups { margin-top: 8px; min-height: 84px; font-size: 18px; font-weight: 600; color: var(--gold); line-height: 1.45; }
+  #popups div:first-child { font-size: 20px; }
+  #popups div:nth-child(n+2) { opacity: .7; }
+
+  #statsBox { top: 12px; left: 12px; padding: 8px 14px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+  #statsBox .dim { color: var(--dim); font-weight: 500; }
+  #evoHint { font-size: 13px; font-weight: 500; color: var(--sky); }
+  #mapWrap { top: 100px; left: 12px; padding: 6px; }
+  #map { display: block; width: 200px; height: 200px; border-radius: 8px; }
+  #mapInfo { margin-top: 4px; font-size: 12px; color: var(--dim); text-align: center; }
+
+  #boardBox { top: 12px; right: 12px; width: 220px; padding: 10px 14px; }
+  #boardBox h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--sky); }
+  .lb { margin-bottom: 5px; }
+  .lbrow { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .lbrow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lbrow .lv { flex: none; color: var(--ink); font-weight: 600; }
+  .lbbar { height: 4px; margin-top: 2px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .lbbar i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+  .lb.me .lbrow { color: var(--gold); font-weight: 700; }
+
+  #upgBox { left: 12px; bottom: 44px; width: 285px; padding: 10px; pointer-events: auto; }
+  #upgHead { font-size: 15px; font-weight: 700; margin: 0 4px 6px; color: var(--sky); }
+  #upgBox.idle { opacity: .55; }
+  #upgBox button {
+    display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; width: 100%;
+    margin-top: 4px; padding: 5px 8px; border-radius: 9px; border: 2px solid transparent; cursor: pointer;
+    background: rgba(255,255,255,.06); color: var(--ink); font: 600 14px var(--font); text-align: left;
+  }
+  #upgBox button:hover:not(:disabled) { border-color: var(--sky); }
+  #upgBox button:disabled { cursor: default; }
+  #upgBox button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .k { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--outline); color: var(--sky); font-size: 12px; }
+  .pips { display: flex; gap: 2px; }
+  .pip { width: 7px; height: 14px; border-radius: 3px; background: rgba(255,255,255,.14); }
+  .pip.on { background: var(--green); }
+
+  #hpWrap { left: 50%; bottom: 40px; transform: translateX(-50%); width: min(380px, 50vw); height: 22px; border-radius: 12px; background: var(--panel); border: 2px solid var(--outline); overflow: hidden; }
+  #hpFill { height: 100%; width: 100%; background: linear-gradient(#7cf08f, var(--green)); border-radius: 10px; transition: background .2s; }
+  #hpFill.low { background: linear-gradient(#ff8d84, var(--red)); }
+  #hpText { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+
+  #evolve { top: 190px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: auto; }
+  #evolve h2 { margin: 0 0 8px; font-size: 26px; font-weight: 700; color: var(--gold); }
+  #evolve .opts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #evolve button {
+    min-width: 170px; padding: 10px 16px; border-radius: 14px; border: 3px solid var(--outline); cursor: pointer;
+    background: linear-gradient(var(--sky), #5bb6e8); color: var(--outline); font: 700 18px var(--font);
+  }
+  #evolve button small { display: block; font-weight: 500; font-size: 13px; opacity: .8; }
+  #evolve button:hover { filter: brightness(1.08); }
+  #evolve button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* bottom-right: square tool buttons + keybind list */
+  #corner { right: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+  #tools { display: flex; gap: 8px; pointer-events: auto; }
+  .tool {
+    position: relative; width: 60px; height: 60px; display: grid; place-items: center; padding: 0; cursor: pointer;
+    background: var(--panel); color: var(--ink); border: 2px solid var(--panel-line); border-radius: 12px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .tool svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool svg .solid { fill: currentColor; stroke: none; }
+  .tool .kb { position: absolute; right: 5px; bottom: 3px; font: 600 11px var(--font); color: var(--dim); }
+  .tool:hover { border-color: var(--sky); }
+  .tool.on { color: var(--green); border-color: var(--green); background: rgba(94, 226, 122, .2); }
+  .tool.on .kb { color: var(--green); }
+  .tool:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #keys { padding: 8px 12px; min-width: 215px; }
+  #keys .row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; line-height: 1.5; }
+  #keys .row span:first-child { color: var(--dim); }
+  #keys .row b { font-weight: 600; }
+  #keys .foot { margin-top: 4px; text-align: right; font-size: 12px; color: var(--dim); }
+
+  #crosshair { width: 34px; height: 34px; transform: translate(-50%, -50%); pointer-events: none; }
+  #crosshair::before { content: ''; position: absolute; inset: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--outline), inset 0 0 0 2px var(--outline); }
+  #crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--outline); }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 13, 28, .62); backdrop-filter: blur(3px); z-index: 10; }
+  .card { width: min(560px, 92vw); padding: 28px 30px 24px; text-align: center; }
+  h1.title { margin: 0; font-size: clamp(48px, 10vw, 84px); line-height: .92; font-weight: 700; letter-spacing: 1px; color: var(--sky); }
+  h1.title span { color: var(--red); }
+  .tag-line { margin: 8px 0 18px; font-size: 18px; color: var(--dim); }
+  .field { display: flex; gap: 10px; }
+  .field input[type=text] {
+    flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px; border: 3px solid var(--outline);
+    background: #fff; color: var(--outline); font: 600 20px var(--font);
+  }
+  .btn {
+    padding: 12px 28px; border-radius: 12px; border: 3px solid var(--outline); cursor: pointer;
+    background: linear-gradient(#7cf08f, var(--green)); color: var(--outline); font: 700 22px var(--font);
+  }
+  .btn:hover { filter: brightness(1.07); }
+  .btn:active { transform: translateY(1px); }
+  .btn.alt { background: linear-gradient(var(--sky), #5bb6e8); }
+  .btn:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .controls { margin: 20px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; text-align: left; font-size: 15px; }
+  .controls li { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); }
+  .controls b { color: var(--ink); font-weight: 600; text-align: right; }
+  #deadCard h2 { margin: 0; font-size: 44px; color: var(--red); }
+  #deadCard p { margin: 8px 0 20px; font-size: 20px; }
+
+  #settings .card { text-align: left; }
+  #settings h2 { margin: 0 0 14px; font-size: 28px; color: var(--sky); }
+  .set { margin: 0 0 16px; }
+  .set label { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .set label output { color: var(--gold); }
+  .set .pair { display: flex; gap: 12px; align-items: center; }
+  .set input[type=range] { flex: 1; accent-color: var(--green); }
+  .set input[type=number] { width: 90px; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--outline); font: 600 16px var(--font); }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--panel-line); background: rgba(255,255,255,.06); color: var(--ink); font: 600 16px var(--font); cursor: pointer; }
+  .seg button.on { border-color: var(--green); background: rgba(94, 226, 122, .2); color: var(--green); }
+  .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .set small { display: block; margin-top: 4px; color: var(--dim); font-size: 13px; }
+
+  @media (max-width: 900px) { #mapWrap, #keys, #boardBox { display: none; } }
+  @media (max-height: 760px) { #keys .row:nth-child(n+11) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="tags"></div>
+
+  <div id="top">
+    <div id="levelText" class="stroke">Level 1</div>
+    <div id="xpBar"><div id="xpFill"></div><div id="xpText"></div></div>
+    <div id="popups" class="stroke"></div>
+  </div>
+
+  <div id="statsBox" class="panel"><div id="stats"></div><div id="evoHint"></div></div>
+  <div id="mapWrap" class="panel hidden"><canvas id="map" width="200" height="200"></canvas><div id="mapInfo"></div></div>
+
+  <div id="boardBox" class="panel"><h3>Leaderboard</h3><div id="board"></div></div>
+
+  <div id="upgBox" class="panel idle">
+    <div id="upgHead">Upgrade points: 0</div>
+    <div id="upgList"></div>
+  </div>
+
+  <div id="hpWrap"><div id="hpFill"></div><div id="hpText"></div></div>
+  <div id="evolve" class="hidden"><h2 class="stroke">Evolve!</h2><div class="opts" id="evolveOpts"></div></div>
+
+  <div id="crosshair" class="hidden"></div>
+
+  <div id="corner">
+    <div id="tools">
+      <button type="button" class="tool" id="toolLock" aria-pressed="false" aria-label="Shift lock" title="Shift lock: hides the cursor and the camera follows the mouse. Your tank shoots where the crosshair points.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle class="solid" cx="12" cy="12" r="1.7"/></svg>
+        <span class="kb">Shift</span>
+      </button>
+      <button type="button" class="tool" id="toolAuto" aria-pressed="false" aria-label="Auto fire" title="Auto fire: keeps shooting without holding the mouse.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="8.5" width="9" height="7" rx="2"/><circle class="solid" cx="14.5" cy="12" r="1.6"/><circle class="solid" cx="18.5" cy="12" r="1.6"/><circle class="solid" cx="22" cy="12" r="1.2"/></svg>
+        <span class="kb">E</span>
+      </button>
+      <button type="button" class="tool" id="toolRot" aria-pressed="false" aria-label="Spin tank" title="Spin: your tank turns clockwise by itself. Great with auto fire.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span class="kb">Q</span>
+      </button>
+      <button type="button" class="tool" id="toolFlip" aria-pressed="false" aria-label="Face backwards" title="Face backwards: your barrels point away from the cursor. With a shotgun, the knockback launches you toward it.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h10a5 5 0 0 1 0 10H9"/><polyline points="8 5 4 9 8 13"/></svg>
+        <span class="kb">F</span>
+      </button>
+    </div>
+    <div id="keys" class="panel">
+      <div class="row"><span>Move</span><b>W A S D</b></div>
+      <div class="row"><span>Shoot</span><b>Click / Space</b></div>
+      <div class="row"><span>Shift lock</span><b>Shift</b></div>
+      <div class="row"><span>Auto fire</span><b>E</b></div>
+      <div class="row"><span>Spin tank</span><b>Q</b></div>
+      <div class="row"><span>Face backwards</span><b>F</b></div>
+      <div class="row"><span>Camera</span><b>Right-drag</b></div>
+      <div class="row"><span>Zoom</span><b>Mouse wheel</b></div>
+      <div class="row"><span>Upgrades</span><b>1 – 5</b></div>
+      <div class="row"><span>Evolve</span><b>6 / 7 / 8</b></div>
+      <div class="row"><span>Map</span><b>Z</b></div>
+      <div class="row"><span>Light / dark</span><b>T</b></div>
+      <div class="row"><span>Mute sound</span><b>M</b></div>
+      <div class="row"><span>Settings</span><b>Esc</b></div>
+      <div class="foot" id="fps"></div>
+    </div>
+  </div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="card panel">
+    <h1 class="title stroke">SPHERE<br><span>SIEGE</span></h1>
+    <p class="tag-line">Shoot shapes, level up, evolve your tank.</p>
+    <form class="field" id="playForm">
+      <input type="text" id="nameInput" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
+      <button class="btn" type="submit">Play</button>
+    </form>
+    <ul class="controls">
+      <li>Move <b>W A S D</b></li>
+      <li>Shoot <b>Click / Space</b></li>
+      <li>Shift lock <b>Shift</b></li>
+      <li>Auto fire <b>E</b></li>
+      <li>Spin tank <b>Q</b></li>
+      <li>Face backwards <b>F</b></li>
+      <li>Camera <b>Right-drag</b></li>
+      <li>Upgrades <b>1 – 5</b></li>
+      <li>Map <b>Z</b></li>
+      <li>Light / dark <b>T</b></li>
+    </ul>
+    <p class="tag-line" style="font-size:14px;margin:16px 0 0">Needs a keyboard and mouse. Has sound and music.</p>
+  </div>
+</div>
+
+<div id="dead" class="overlay hidden">
+  <div class="card panel" id="deadCard">
+    <h2 class="stroke">You were destroyed</h2>
+    <p id="deadText"></p>
+    <button class="btn" id="respawnBtn">Respawn</button>
+  </div>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <div class="card panel">
+    <h2>Settings</h2>
+    <div class="set">
+      <label id="themeLabel">Theme</label>
+      <div class="seg" role="group" aria-labelledby="themeLabel">
+        <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+      <small>Light has a white floor and white fog. Dark has a dark floor and dark fog.</small>
+    </div>
+    <div class="set">
+      <label for="rdRange">Render distance <output id="rdOut"></output></label>
+      <div class="pair">
+        <input type="range" id="rdRange" min="40" max="400" step="10">
+        <input type="number" id="rdNum" min="40" max="400" step="10" aria-label="Render distance in units">
+      </div>
+      <small>How far you can see. Lower is faster; higher shows more of the map.</small>
+    </div>
+    <div class="set">
+      <label for="sensRange">Camera turn speed <output id="sensOut"></output></label>
+      <div class="pair"><input type="range" id="sensRange" min="5" max="60" step="1"></div>
+      <small>How fast right-click dragging turns the camera.</small>
+    </div>
+    <div class="set">
+      <label for="sfxRange">Sound effects <output id="sfxOut"></output></label>
+      <div class="pair"><input type="range" id="sfxRange" min="0" max="100" step="1"></div>
+    </div>
+    <div class="set">
+      <label for="musicRange">Music <output id="musicOut"></output></label>
+      <div class="pair"><input type="range" id="musicRange" min="0" max="100" step="1"></div>
+      <small>Press M to mute everything.</small>
+    </div>
+    <button class="btn alt" id="closeSettings">Back to game</button>
+  </div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
