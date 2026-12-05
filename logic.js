@@ -69,7 +69,7 @@ export const CLASSES = {
     { bw: .45, bl: 1.5, spread: .03, reload: .9, dmg: .5, bsize: .8, pen: .6, recoil: .4, life: 1.8 }),
   quad: mk('Quad', ring(4), 45, ['octo'], 'four directions',
     { bw: .55, bl: 1.5, reload: .85, dmg: .7, bsize: .9, pen: .8, recoil: 0, life: 1.8 }),
-  minigun: mk('Minigun', row(3, .6), 45, ['gatling'], 'bullet hose',
+  minigun: mk('Minigun', row(3, .6), 45, ['gatling', 'storm'], 'bullet hose',
     { bw: .45, bl: 1.8, alt: true, spread: .06, reload: .16, dmg: .42, bspeed: 1.1, bsize: .65, pen: .45, recoil: .1, life: 1.8 }),
   // ----- level 60
   hexa: mk('Hexa', ring(6), 60, ['octo'], 'six directions',
