@@ -112,7 +112,7 @@ export function hsv(h, s, v) {
 
 // The bigger shapes are rare and sit nearer the middle of the map; they pay out far more XP.
 export const SHAPE_SPECS = [
-  { kind: 'square',   sides: 4, hp: 22,   xp: 10,   hsv: [48, .75, .95],  r: 1.0,  touch: 4 },
+  { kind: 'square',   sides: 4, hp: 22,   xp: 10000,   hsv: [48, .75, .95],  r: 1.0,  touch: 4 },
   { kind: 'triangle', sides: 3, hp: 48,   xp: 25,   hsv: [355, .65, .95], r: 1.15, touch: 10 },
   { kind: 'pentagon', sides: 5, hp: 170,  xp: 130,  hsv: [225, .60, .95], r: 1.9,  touch: 18 },
   { kind: 'hexagon',  sides: 6, hp: 800,  xp: 1100, hsv: [150, .55, .90], r: 2.7,  touch: 30 },
