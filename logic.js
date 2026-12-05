@@ -59,7 +59,7 @@ export const CLASSES = {
   streamer: mk('Streamer', [[0, 0]], 30, ['minigun'], 'very fast fire',
     { bw: .8, bl: 1.7, spread: .06, reload: .18, dmg: .45, bspeed: 1.1, bsize: .7, pen: .5, recoil: .12, life: 1.8 }),
   shotgun: mk('Shotgun', [[0, 0]], 30, ['blaster'], 'pellets + huge knockback',
-    { bw: 1.0, bl: 1.2, pellets: 3, spread: .1, reload: 5.5, dmg: 1, bspeed: 1.1, bsize: 2.0, pen: 2.0, recoil: 30, life: 1.0 }),
+    { bw: 1.0, bl: 1.2, pellets: 3, spread: .07, reload: 5.5, dmg: 1, bspeed: .9, bsize: 2.0, pen: 2.0, recoil: 30, life: 1.0 }),
   juggernaut: mk('Juggernaut', [], 30, ['titan'], 'huge and tough',
     { hp: 2.2, speed: .9, body: 6, spikes: 10, size: 1.25, recoil: 0 }),
   berserker: mk('Berserker', [], 30, ['reaper'], 'fast and deadly',
@@ -89,7 +89,7 @@ export const CLASSES = {
   deca: mk('Deca', ring(10), 90, ['ultra'], 'ten directions',
     { bw: .42, bl: 1.4, reload: .85, dmg: .5, bsize: .78, pen: .7, hp: 1.25, size: 1.12, recoil: 0, life: 1.6 }),
   devastator: mk('Devastator', [[0, 0]], 90, [], 'the ultimate shotgun',
-    { bw: 1.5, bl: 1.35, pellets: 5, spread: .01, reload: 8.0, dmg: 1.2, bspeed: .7, bsize: 3.0, pen: 2.4, recoil: 62, life: 0.9, size: 1.2, hp: .8 }),
+    { bw: 1.5, bl: 1.35, pellets: 5, spread: .01, reload: 9.0, dmg: 1.2, bspeed: .7, bsize: 3.0, pen: 2.4, recoil: 62, life: 0.9, size: 1.2, hp: .65 }),
   // ----- level 100
   tempest: mk('Tempest', row(7, .4), 100, [], 'a storm of bullets',
     { bw: .32, bl: 2.0, alt: true, spread: .07, reload: .07, dmg: .4, bspeed: 1.2, bsize: .6, pen: .4, recoil: .1, life: 1.8, hp: 1.2, size: 1.1 }),
