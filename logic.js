@@ -49,8 +49,6 @@ export const CLASSES = {
     { bw: .5, bl: 1.7, alt: true, spread: .02, reload: .62, dmg: .8, bsize: .9, pen: .8, recoil: .3 }),
   spammer: mk('Spammer', [[0, 0]], 15, ['streamer', 'shotgun'], 'rapid spray',
     { bw: .95, bl: 1.3, spread: .07, reload: .3, dmg: .42, bspeed: 1.05, bsize: .7, pen: .5, recoil: .2 }),
-  storm: mk('Storm', [[0, 0]], 15, ['streamer', 'shotgun'], 'ADMIN',
-    { bw: 1.5, bl: 1.35, pellets: 15, spread: .01, reload: 9.0, dmg: 1.5, bspeed: .9, bsize: 3.2, pen: 2.5, recoil: 5, life: 1.2, size: 1.2, hp: 1 }),
   rammer: mk('Rammer', [], 15, ['juggernaut', 'berserker'], 'spikes, no gun',
     { hp: 1.4, speed: 1.2, body: 4.5, spikes: 8, recoil: 0 }),
   // ----- level 30
@@ -76,6 +74,8 @@ export const CLASSES = {
   // ----- level 60
   hexa: mk('Hexa', ring(6), 60, ['octo'], 'six directions',
     { bw: .45, bl: 1.5, reload: .9, dmg: .5, bsize: .8, pen: .7, hp: 1.1, size: 1.05, recoil: 0, life: 1.8 }),
+  storm: mk('STORM', [[0, 0]], 90, [], 'ADMIN',
+    { bw: 1.5, bl: 1.35, pellets: 15, spread: .01, reload: 9.0, dmg: 1.5, bspeed: .9, bsize: 3.2, pen: 2.5, recoil: 5, life: 1.2, size: 1.2, hp: 1 }),
   blaster: mk('Blaster', [[0, 0]], 60, ['devastator'], 'massive shotgun',
     { bw: 1.2, bl: 1.3, pellets: 9, spread: .38, reload: 2.6, dmg: .5, bspeed: 1.15, bsize: .85, pen: 2.2, recoil: 48, life: 1.1, size: 1.1 }),
   titan: mk('Titan', [], 60, ['doom'], 'unstoppable',
